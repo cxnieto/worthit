@@ -7,22 +7,23 @@
   :root { color-scheme: dark; --ink: #e8ecf4; --dim: #93a0b8; --bg: #10141f; --line: #28304a; --mine: #ffb454; --cpu: #7aa2ff; --wait: #39476e; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
   main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
-  h1 { font-size: 26px; margin: 0; } h1 output { color: var(--mine); }
+  h1 { font-size: clamp(20px, 5.4vw, 26px); line-height: 1.3; margin: 0; overflow-wrap: anywhere; } h1 output { color: var(--mine); }
   p { color: var(--dim); margin: 6px 0 22px; max-width: 66ch; }
   label { display: flex; gap: 14px; align-items: center; margin: 0 0 20px; } input { flex: 1; max-width: 420px; accent-color: var(--mine); }
   table { border-collapse: collapse; width: 100%; } th { text-align: left; font-weight: 500; color: var(--dim); }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); } td:not(:first-child), th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); } td:not(:first-child), th:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   td button { all: unset; cursor: pointer; font: 15px ui-monospace, monospace; } td button:focus-visible { outline: 2px solid var(--mine); outline-offset: 3px; }
   tr[aria-selected=true] { background: #1b2236; } tr[aria-selected=true] button { color: var(--mine); }
   .scroll { overflow-x: auto; } svg { display: block; width: 100%; margin: 26px 0 6px; } text { fill: var(--dim); font: 12px system-ui; }
   .key { display: flex; gap: 20px; color: var(--dim); font-size: 14px; flex-wrap: wrap; } .key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 2px; }
+  @media (max-width: 640px) { main { padding: 24px 16px 48px; } th, td { padding: 8px 6px; font-size: 14px; } th:not(:first-child) { white-space: normal; vertical-align: bottom; } td button { font-size: 12.5px; } td:first-child { max-width: 42vw; overflow-wrap: break-word; } .timeline { overflow-x: auto; } .timeline svg { min-width: 640px; } }
 </style>
 <main>
   <h1>If <span id="name"></span> took <output id="percent"></output> less time, <span id="what"></span> would drop by <output id="gain"></output></h1>
   <p id="note"></p>
   <label>Time removed <input type="range" id="factor" min="0" max="100" step="5" value="50"></label>
   <div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
-  <svg id="chart" role="img" aria-label="Timeline of every task"></svg>
+  <div class="timeline"><svg id="chart" role="img" aria-label="Timeline of every task"></svg></div>
   <div class="key"><span><i style="background:var(--mine)"></i>the chosen function</span><span><i style="background:var(--cpu)"></i>using the CPU</span><span><i style="background:var(--wait)"></i>waiting</span></div>
 </main>
 <script>
@@ -72,11 +73,13 @@ if (typeof document !== "undefined" && DATA) {
   let chosen = shown.map(([n]) => [n, score(replay(DATA.lines, n, 0.5))]).sort((a, b) => b[1] - a[1])[0]?.[0];
   const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
   $("head").append(...["Function", "Time in it", "Total saved", ...names.map((n) => `Average ${n}`)].map((t) => cell("th", t)));
+  const parts = (name) => name.split(/(?<=[._])/).flatMap((p) => [p, document.createElement("wbr")]);
   const draw = () => {
     const factor = $("factor").value / 100;
     const rows = shown.map(([name, seconds]) => { const r = replay(DATA.lines, name, factor); return { name, seconds, gain: 1 - r.total / base.total, spans: names.map((n) => 1 - r.spans[n] / base.spans[n]) }; }).sort((a, b) => (b.spans[0] ?? b.gain) - (a.spans[0] ?? a.gain) || b.seconds - a.seconds);
     $("rows").replaceChildren(...rows.map((r) => {
-      const tr = document.createElement("tr"), td = document.createElement("td"), button = cell("button", r.name);
+      const tr = document.createElement("tr"), td = document.createElement("td"), button = cell("button", "");
+      button.append(...parts(r.name));
       tr.setAttribute("aria-selected", r.name === chosen);
       button.onclick = () => { chosen = r.name; draw(); };
       td.append(button);
@@ -84,7 +87,7 @@ if (typeof document !== "undefined" && DATA) {
       return tr;
     }));
     const steps = [], now = replay(DATA.lines, chosen, factor, (...s) => steps.push(s)), used = [...new Set(steps.filter((s) => s[3] > base.total / 2000).map((s) => s[0]))].sort((a, b) => a - b).slice(0, 60);
-    $("name").textContent = chosen; $("percent").textContent = pct(factor); $("what").textContent = names.length ? `the average ${names[0]}` : "the total"; $("gain").textContent = pct(score(now));
+    $("name").replaceChildren(...parts(chosen)); $("percent").textContent = pct(factor); $("what").textContent = names.length ? `the average ${names[0]}` : "the total"; $("gain").textContent = pct(score(now));
     $("note").textContent = `${ms(base.total)} now, ${ms(now.total)} then. Each row is one task. The dashed line is where it ends today.`;
     const row = 16, height = used.length * row + 22, x = (t) => (t / base.total) * 1000;
     $("chart").setAttribute("viewBox", `0 0 1030 ${height}`);
