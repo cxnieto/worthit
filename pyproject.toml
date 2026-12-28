@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "headroom-profiler"
+name = "worthit-profiler"
 version = "0.1.0"
 description = "Tells you how much faster your asyncio program would be before you optimize anything."
 readme = "README.md"
@@ -16,13 +16,13 @@ dependencies = []
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
-headroom = "headroom.cli:main"
+worthit = "worthit.cli:main"
 
 [project.urls]
-Repository = "https://github.com/cxnieto/headroom"
+Repository = "https://github.com/cxnieto/worthit"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/headroom"]
+packages = ["src/worthit"]
 
 [tool.ruff]
 line-length = 140

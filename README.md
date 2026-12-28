@@ -1,4 +1,4 @@
-# headroom
+# worthit
 
 Tells you how much faster your asyncio program would get **before** you optimize anything.
 
@@ -23,17 +23,17 @@ dashboard.main                      321 ms       23%           -8%
 Requires Python 3.12+. No dependencies.
 
 ```powershell
-git clone https://github.com/cxnieto/headroom
-cd headroom
+git clone https://github.com/cxnieto/worthit
+cd worthit
 pip install -e .
 cd examples
-headroom dashboard.main --html dashboard.html
+worthit dashboard.main --html dashboard.html
 ```
 
 `dashboard.main` is any async function without arguments. `--where src` limits the list to your own code, and `--faster 80` asks about 80% less time. To measure what your users wait for, mark it:
 
 ```python
-from headroom import progress
+from worthit import progress
 
 
 async def handle(request):
@@ -54,12 +54,12 @@ async def handle(request):
 
 | | Mean error | Worst error |
 |---|---:|---:|
-| headroom | **0.5 points** | 10 points |
+| worthit | **0.5 points** | 10 points |
 | Reading "50% of the time is here" from a profiler | 29 points | 75 points |
 
 75 of 78 predictions are within 3 points. For the average time of one request (15 predictions) the mean error is 2.9 points and the worst is 14.
 
-The bad ones have one cause: when a network answer arrives while the loop is busy, Python cannot see when it really arrived, so headroom assumes the middle of the busy period. If the CPU work gets much faster, that guess shows.
+The bad ones have one cause: when a network answer arrives while the loop is busy, Python cannot see when it really arrived, so worthit assumes the middle of the busy period. If the CPU work gets much faster, that guess shows.
 
 I wrote the programs. They are small, and most of their waits are `asyncio.sleep`; only one uses real sockets.
 

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import workloads
 
-from headroom import Profiler
+from worthit import Profiler
 
 HERE = Path(__file__).parent
 FACTORS = (0.25, 0.5, 0.75)

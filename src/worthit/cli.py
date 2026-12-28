@@ -1,4 +1,4 @@
-"""headroom app.main --where src: run an async function and see what is worth optimizing."""
+"""worthit app.main --where src: run an async function and see what is worth optimizing."""
 
 import argparse
 import importlib
@@ -8,7 +8,7 @@ from .profiler import Profiler
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="headroom", description=__doc__)
+    parser = argparse.ArgumentParser(prog="worthit", description=__doc__)
     parser.add_argument("target", help="module.function, an async function without arguments")
     parser.add_argument("--where", default=".", help="folder with the code you can change")
     parser.add_argument("--faster", type=float, default=50, help="percentage of time removed (default 50)")

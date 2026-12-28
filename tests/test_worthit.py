@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from headroom import Profiler, progress
-from headroom.replay import replay
+from worthit import Profiler, progress
+from worthit.replay import replay
 
 HERE = Path(__file__).parent
 
@@ -25,7 +25,7 @@ async def both():
 
 
 def gain(profile, name, factor=0.5):
-    return profile.what_if(f"test_headroom.{name}", factor)[0]
+    return profile.what_if(f"test_worthit.{name}", factor)[0]
 
 
 def test_the_shorter_of_two_parallel_waits_is_not_worth_it():
@@ -84,10 +84,10 @@ def test_the_loop_is_left_as_it_was():
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_page_computes_the_same_as_python(tmp_path):
     profile = Profiler(HERE).run(failing())
-    script = (HERE.parent / "src/headroom/page.html").read_text(encoding="utf-8").split("<script>")[1].split("</script>")[0]
-    ask = f"\nconst L={json.dumps(profile.lines)};console.log(JSON.stringify([0,.5,.9].map(f=>replay(L,'test_headroom.slow',f))))"
+    script = (HERE.parent / "src/worthit/page.html").read_text(encoding="utf-8").split("<script>")[1].split("</script>")[0]
+    ask = f"\nconst L={json.dumps(profile.lines)};console.log(JSON.stringify([0,.5,.9].map(f=>replay(L,'test_worthit.slow',f))))"
     out = json.loads(subprocess.run(["node", "-e", script + ask], capture_output=True, text=True, check=True).stdout)
     for factor, page in zip((0, 0.5, 0.9), out, strict=True):
-        total, spans = replay(profile.lines, "test_headroom.slow", factor)
+        total, spans = replay(profile.lines, "test_worthit.slow", factor)
         assert page["total"] == pytest.approx(total)
         assert page["spans"] == pytest.approx(spans)

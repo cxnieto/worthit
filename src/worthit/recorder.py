@@ -12,7 +12,7 @@ from pathlib import Path
 
 TOOL = 4
 HERE = str(Path(__file__).parent)
-CURRENT = contextvars.ContextVar("headroom_line", default=None)
+CURRENT = contextvars.ContextVar("worthit_line", default=None)
 ACTIVE = None
 clock = time.perf_counter
 
@@ -249,7 +249,7 @@ class Recorder:
         loop.set_task_factory(self.factory)
         loop.create_future = functools.partial(Future, loop=loop)
         monitoring, events = sys.monitoring, sys.monitoring.events
-        monitoring.use_tool_id(TOOL, "headroom")
+        monitoring.use_tool_id(TOOL, "worthit")
         for event, callback in (
             (events.PY_START, self.entered),
             (events.PY_RESUME, self.resumed),
