@@ -201,10 +201,13 @@ class Recorder:
         return task
 
     def name_of(self, code):
-        if code not in self.codes:
-            mine = code.co_filename.startswith(self.where) and not code.co_filename.startswith(HERE) and code.co_name[0] != "<"
-            self.codes[code] = f"{Path(code.co_filename).stem}.{code.co_qualname.replace('<locals>.', '')}" if mine else None
-        return self.codes[code]
+        key = code.co_filename, code  # two equal functions of two files are the same code for Python
+        if key not in self.codes:
+            file = Path(code.co_filename)
+            theirs = file.is_relative_to(HERE) or "site-packages" in file.parts or code.co_name[0] == "<"
+            mine = not theirs and any(map(file.is_relative_to, self.where))
+            self.codes[key] = f"{Path(code.co_filename).stem}.{code.co_qualname.replace('<locals>.', '')}" if mine else None
+        return self.codes[key]
 
     def entered(self, code, *_):
         name = self.name_of(code)

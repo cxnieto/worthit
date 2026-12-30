@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from worthit import Profiler, progress
+from worthit.recorder import Recorder
 from worthit.replay import replay
 
 HERE = Path(__file__).parent
@@ -91,3 +92,16 @@ def test_the_page_computes_the_same_as_python(tmp_path):
         total, spans = replay(profile.lines, "test_worthit.slow", factor)
         assert page["total"] == pytest.approx(total)
         assert page["spans"] == pytest.approx(spans)
+
+
+def test_libraries_and_neighbor_folders_are_not_your_code(tmp_path):
+    mine, library, neighbor = tmp_path / "app", tmp_path / "app/.venv/lib/site-packages/lib", tmp_path / "app2"
+    for folder in (mine, library, neighbor):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "code.py").write_text("def f(): pass\nf()")
+    recorder = Recorder(mine)
+    names = [
+        recorder.name_of(compile("x = 1", str(f / "code.py"), "exec").replace(co_name="f", co_qualname="f"))
+        for f in (mine, library, neighbor)
+    ]
+    assert names == ["code.f", None, None]
