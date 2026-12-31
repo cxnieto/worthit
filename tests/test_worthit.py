@@ -36,8 +36,12 @@ def test_the_shorter_of_two_parallel_waits_is_not_worth_it():
     assert gain(profile, "slower", 0.9) == pytest.approx(0.5, abs=0.06)
 
 
+async def long_enough():
+    await asyncio.gather(slow(), asyncio.sleep(0.4))  # a Windows timer can be 20 ms late, which is not the app's time
+
+
 def test_replay_without_changes_matches_the_clock():
-    profile = Profiler(HERE).run(both())
+    profile = Profiler(HERE).run(long_enough())
     assert replay(profile.lines)[0] == pytest.approx(profile.elapsed, rel=0.1)
 
 
